@@ -49,7 +49,7 @@ async def get_new_list(
 
     total = await news.get_news_count(db, category_id)
 
-    #（跳过的 + 当前列表里面的数量）< 总量
+    # （跳过的 + 当前列表里面的数量）< 总量
     has_more = (offset + len(news_list)) < total
 
     return PageResult.page(
@@ -57,3 +57,22 @@ async def get_new_list(
         total=total,
         has_more=has_more
     )
+
+
+@router.get("/detail", response_model=Result)
+async def get_news_detail(
+        news_id: int = Query(..., alias="id"),
+        db: AsyncSession = Depends(get_db)
+):
+    """
+    获取新闻详情
+    :param news_id:
+    :param db:
+    :return:
+    """
+    news_detail = await news.get_news_detail(db, news_id)
+
+    if news_detail is None:
+        return Result.error(code=404,data="该新闻不存在")
+
+    return Result.success(news_detail)
