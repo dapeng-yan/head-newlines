@@ -1,4 +1,4 @@
-from sqlalchemy import func
+from sqlalchemy import func, update
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.sql.expression import select
 from models.news import Category, News
@@ -46,3 +46,51 @@ async def get_news_detail(
     result = await db.execute(stmt)
 
     return result.scalar_one_or_none()
+
+async def increase_new_views(db: AsyncSession, news_id: int):
+    """
+    新闻浏览量 + 1
+    :param db: 数据库
+    :param news_id: 新闻ID
+    :return:
+    """
+    stmt = update(News).where(News.id == news_id).values(views=News.views + 1)
+    result = await db.execute(stmt)
+    await db.commit()
+
+    #更新 → 检查数据库是否真的命中了数据 → 命中了返回True
+    return result.rowcount > 0
+
+async def get_related_news(db: AsyncSession, news_id: int, category_id: int, limit: int = 5):
+    """
+    新闻详情-相关推荐
+    """
+    stmt = (
+        select(News)
+        .where(
+            News.id != news_id,
+            News.category_id == category_id
+        )
+        .order_by(
+            News.views.desc(),
+            News.publish_time.desc()
+        )
+        .limit(limit)
+    )
+
+    result = await db.execute(stmt)
+    related_news = result.scalars().all()
+
+    return [
+        {
+            "id": item.id,
+            "title": item.title,
+            "content": item.content,
+            "image": item.image,
+            "author": item.author,
+            "publishTime": item.publish_time,
+            "categoryId": item.category_id,
+            "views": item.views
+        }
+        for item in related_news
+    ]

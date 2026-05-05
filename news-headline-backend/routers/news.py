@@ -75,4 +75,30 @@ async def get_news_detail(
     if news_detail is None:
         return Result.error(code=404,data="该新闻不存在")
 
-    return Result.success(news_detail)
+    # 新闻浏览量 + 1
+    news_res = await news.increase_new_views(db, news_id)
+
+    if not news_res:
+        return Result.error(code=404, data="更新浏览量失败")
+
+    # 新闻详情-相关推荐
+    related_news = await news.get_related_news(
+        db,
+        news_detail.id,
+        news_detail.category_id
+    )
+
+    data = {
+        "id": news_detail.id,
+        "title": news_detail.title,
+        "description": news_detail.description,
+        "content": news_detail.content,
+        "image": news_detail.image,
+        "author": news_detail.author,
+        "publishTime": news_detail.publish_time,
+        "categoryId": news_detail.category_id,
+        "views": news_detail.views + 1,
+        "relatedNews": related_news
+    }
+
+    return Result.success(data)
