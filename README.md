@@ -253,3 +253,62 @@ Token 在注册或登录成功后返回，有效期 7 天。
 4. `Exception` — 兜底，捕获所有未处理的异常
 
 开发模式下（`DEBUG_MODE = True`），错误响应会包含详细堆栈信息，方便调试。
+
+
+# News App API
+
+## 项目结构
+
+```
+├── app/
+│   ├── __init__.py          # 应用初始化
+│   ├── main.py              # 应用入口
+│   ├── router.py            # 路由注册
+│   ├── dependency.py        # 依赖注入
+│   ├── config.py            # 配置管理
+│   ├── middleware.py        # 中间件
+│   ├── service/             # 业务逻辑
+│   │   ├── user.py          # 用户模块
+│   │   ├── news.py          # 新闻模块
+│   │   ├── favorite.py      # 收藏模块
+│   │   ├── history.py       # 浏览历史模块
+│   ├── model/               # 数据模型
+│   │   ├── user.py          # 用户模型
+│   │   ├── news.py          # 新闻模型
+│   │   ├── favorite.py      # 收藏模型
+│   │   ├── history.py       # 浏览历史模型
+│   ├── exception/           # 异常处理
+│   │   ├── http_exception.py# HTTP 异常
+│   │   ├── base_exception.py# 基础异常
+│   ├── utils/               # 工具函数
+│   │   ├── cache.py         # 缓存工具
+│   │   ├── response.py      # 响应工具
+│   │   ├── pagination.py    # 分页工具
+│   ├── static/              # 静态文件
+│   ├── templates/           # 模板文件
+├── config/                  # 配置文件
+│   ├── db_config.py         # 数据库配置
+│   ├── cache_config.py      # 缓存配置
+├── db/                      # 数据库脚本
+│   ├── database.sql         # 数据库初始化脚本
+├── tests/                   # 测试代码
+├── requirements.txt         # 依赖包列表
+├── README.md                # 项目说明
+```
+
+## 分层架构 对比java
+- config → application.yml
+- models → po（entity）
+- schemas → vo dto
+- routers → controller
+- crud → service（impl）
+- exceptions → exception
+- utils → utils
+- middlewares → filter
+
+## 启动项目
+
+```
+uvicorn app.main:app --reload
+
+
